@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مطعم يوسف بلولة - دجاج مشوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #FF3A00;
+    --ember: #FF7A00;
+    --gold: #FFB800;
+    --dark: #0D0905;
+    --charcoal: #1A1208;
+    --smoke: #2A2010;
+    --cream: #FFF5E4;
+    --text-muted: #A08060;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed;
+    top: 0; width: 100%;
+    z-index: 100;
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(13,9,5,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-shadow: 0 0 20px rgba(255,184,0,0.5);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    opacity: 0.8;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; right: 0;
+    width: 0; height: 2px;
+    background: var(--ember);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--fire);
+    color: white !important;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    transition: background 0.3s, transform 0.2s !important;
+    box-shadow: 0 4px 20px rgba(255,58,0,0.4);
+  }
+
+  .nav-cta:hover { background: var(--ember) !important; transform: translateY(-1px); }
+  .nav-cta::after { display: none !important; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 80%, rgba(255,58,0,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 20%, rgba(255,122,0,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 40% at 20% 30%, rgba(255,184,0,0.07) 0%, transparent 60%),
+      linear-gradient(180deg, #0D0905 0%, #1A0A03 50%, #0D0905 100%);
+  }
+
+  /* Flame particles */
+  .flames {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .flame {
+    position: absolute;
+    bottom: 0;
+    width: 3px;
+    border-radius: 50% 50% 20% 20%;
+    animation: flicker linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes flicker {
+    0% { transform: translateY(0) scaleX(1); opacity: 0; }
+    10% { opacity: 0.8; }
+    50% { transform: translateY(-40vh) scaleX(0.6) rotate(5deg); opacity: 0.4; }
+    100% { transform: translateY(-80vh) scaleX(0.2); opacity: 0; }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,184,0,0.12);
+    border: 1px solid rgba(255,184,0,0.3);
+    color: var(--gold);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 10vw, 7rem);
+    line-height: 1.05;
+    margin-bottom: 8px;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+
+  .hero-title .fire-text {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--ember) 40%, var(--fire) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,100,0,0.5));
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    animation: fadeDown 0.8s 0.2s ease both;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: rgba(255,245,228,0.7);
+    max-width: 500px;
+    margin: 0 auto 48px;
+    animation: fadeDown 0.8s 0.3s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeDown 0.8s 0.4s ease both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--fire), var(--ember));
+    color: white;
+    padding: 16px 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 32px rgba(255,58,0,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(255,58,0,0.5); }
+
+  .btn-secondary {
+    border: 2px solid rgba(255,184,0,0.4);
+    color: var(--gold);
+    padding: 16px 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    background: rgba(255,184,0,0.05);
+  }
+
+  .btn-secondary:hover { border-color: var(--gold); background: rgba(255,184,0,0.1); transform: translateY(-3px); }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.4;
+    animation: bounce 2s infinite;
+  }
+
+  .scroll-hint span { font-size: 0.75rem; letter-spacing: 2px; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    background: var(--charcoal);
+    border-top: 1px solid rgba(255,184,0,0.1);
+    border-bottom: 1px solid rgba(255,184,0,0.1);
+    padding: 32px 40px;
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-weight: 900;
+    font-size: 2.2rem;
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* ─── SECTION COMMON ─── */
+  section { padding: 100px 24px; }
+
+  .section-label {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    text-align: center;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .section-desc {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto 64px;
+    line-height: 1.8;
+  }
+
+  /* ─── MENU ─── */
+  #menu { background: var(--charcoal); }
+
+  .menu-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tab:hover, .tab.active {
+    background: var(--fire);
+    border-color: var(--fire);
+    color: white;
+    box-shadow: 0 4px 16px rgba(255,58,0,0.3);
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .menu-card {
+    background: var(--smoke);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .menu-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(255,100,0,0.1);
+  }
+
+  .menu-card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    background: linear-gradient(135deg, #1A0A03, #2A1505);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu-card-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--smoke), transparent 60%);
+  }
+
+  .menu-card-body { padding: 20px; }
+
+  .menu-card-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 8px;
+  }
+
+  .menu-card-name {
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin-bottom: 8px;
+  }
+
+  .menu-card-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .menu-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .menu-card-price {
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--gold);
+  }
+
+  .menu-card-price span { font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }
+
+  .add-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--fire);
+    border: none;
+    color: white;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(255,58,0,0.3);
+  }
+
+  .add-btn:hover { background: var(--ember); transform: scale(1.1); }
+
+  .badge-new {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--gold);
+    color: var(--dark);
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    z-index: 2;
+  }
+
+  /* ─── ABOUT / FLAME SECTION ─── */
+  #about {
+    background: var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #about::before {
+    content: '';
+    position: absolute;
+    left: -20%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,58,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .about-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-ring {
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,184,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: spin 20s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .about-ring::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,122,0,0.1);
+  }
+
+  .about-emoji {
+    font-size: 7rem;
+    animation: spin 20s linear reverse infinite;
+    filter: drop-shadow(0 0 30px rgba(255,150,0,0.6));
+  }
+
+  .ring-dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--ember);
+    box-shadow: 0 0 10px var(--ember);
+  }
+
+  .about-content h2 { font-weight: 900; font-size: 2.5rem; margin-bottom: 24px; line-height: 1.2; }
+  .about-content h2 em { font-style: normal; color: var(--ember); }
+
+  .about-content p {
+    color: rgba(255,245,228,0.7);
+    line-height: 1.9;
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+
+  .about-features {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: rgba(255,58,0,0.12);
+    border: 1px solid rgba(255,58,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .feature-text strong { display: block; font-weight: 700; margin-bottom: 2px; }
+  .feature-text span { font-size: 0.85rem; color: var(--text-muted); }
+
+  /* ─── ORDER / CTA ─── */
+  #order {
+    background: var(--charcoal);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #order::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255,58,0,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .order-box {
+    background: linear-gradient(135deg, rgba(255,58,0,0.08), rgba(255,184,0,0.04));
+    border: 1px solid rgba(255,184,0,0.15);
+    border-radius: 24px;
+    padding: 64px 48px;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .order-icon { font-size: 4rem; margin-bottom: 24px; }
+
+  .order-box h2 { font-weight: 900; font-size: 2.5rem; margin-bottom: 16px; }
+  .order-box p { color: var(--text-muted); margin-bottom: 40px; font-size: 1rem; line-height: 1.8; }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #25D366;
+    color: white;
+    padding: 18px 44px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+    box-shadow: 0 8px 32px rgba(37,211,102,0.35);
+    transition: all 0.3s;
+  }
+
+  .whatsapp-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(37,211,102,0.5); }
+
+  .whatsapp-icon { width: 26px; height: 26px; }
+
+  /* ─── CONTACT ─── */
+  #contact { background: var(--dark); }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 32px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .contact-card {
+    background: var(--charcoal);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .contact-card:hover { transform: translateY(-4px); border-color: rgba(255,184,0,0.2); }
+
+  .contact-card-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .contact-card h3 { font-weight: 700; margin-bottom: 8px; }
+  .contact-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+  .contact-card a { color: var(--gold); text-decoration: none; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--charcoal);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  footer .logo { font-weight: 900; font-size: 1.5rem; color: var(--gold); margin-bottom: 12px; }
+  footer p { color: var(--text-muted); font-size: 0.85rem; }
+  footer .heart { color: var(--fire); }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .stats-bar { gap: 32px; padding: 28px 20px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .about-ring { width: 260px; height: 260px; }
+    .about-emoji { font-size: 5rem; }
+    .order-box { padding: 40px 24px; }
+    section { padding: 70px 20px; }
+  }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🔥 يوسف بلولة</div>
+  <ul class="nav-links">
+    <li><a href="#menu">القائمة</a></li>
+    <li><a href="#about">عنا</a></li>
+    <li><a href="#contact">تواصل معنا</a></li>
+    <li><a href="#order" class="nav-cta">اطلب الآن</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="flames" id="flames"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🏆 الأفضل في عين التوتة</div>
+    <h1 class="hero-title">
+      <span class="fire-text">يوسف بلولة</span>
+    </h1>
+    <p class="hero-subtitle">دجاج مشوي على الفحم</p>
+    <p class="hero-desc">نار حقيقية، نكهة أصيلة، وجبات تُشبع القلب قبل المعدة. مطعمك المفضل في قلب عين التوتة.</p>
+    <div class="hero-actions">
+      <a href="#order" class="btn-primary">
+        <span>🛵</span> اطلب الآن
+      </a>
+      <a href="#menu" class="btn-secondary">
+        <span>🍽️</span> شاهد القائمة
+      </a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>اسحب للأسفل</span>
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num">+5</div>
+    <div class="stat-label">سنوات خبرة</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">+500</div>
+    <div class="stat-label">زبون راضي</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">طازج يومياً</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">30 دق</div>
+    <div class="stat-label">توصيل سريع</div>
+  </div>
+</div>
+
+<!-- MENU -->
+<section id="menu">
+  <p class="section-label">قائمتنا الشهية</p>
+  <h2 class="section-title">اختر وجبتك المفضلة</h2>
+  <p class="section-desc">كل شيء مشوي على الفحم بحب واهتمام، بتوابل بيتية سرية.</p>
+
+  <div class="menu-tabs">
+    <button class="tab active" onclick="filterMenu('all', this)">الكل</button>
+    <button class="tab" onclick="filterMenu('grilled', this)">مشوي</button>
+    <button class="tab" onclick="filterMenu('fried', this)">مقلي</button>
+    <button class="tab" onclick="filterMenu('combo', this)">وجبات عائلية</button>
+    <button class="tab" onclick="filterMenu('drinks', this)">مشروبات</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-ring">
+        <div class="about-emoji">🍗</div>
+        <div class="ring-dot" style="top:0; left:50%; transform:translate(-50%,-50%)"></div>
+        <div class="ring-dot" style="bottom:0; left:50%; transform:translate(-50%,50%)"></div>
+        <div class="ring-dot" style="right:0; top:50%; transform:translate(50%,-50%)"></div>
+      </div>
+    </div>
+    <div class="about-content reveal">
+      <p class="section-label" style="text-align:right">قصتنا</p>
+      <h2>مشوي على <em>نار حقيقية</em><br>بسر عائلي</h2>
+      <p>مطعم يوسف بلولة ليس مجرد مطعم — بل تجربة لا تُنسى. منذ سنوات ونحن نقدم أشهى دجاج مشوي في المنطقة باستخدام توابل طبيعية وفحم أصيل.</p>
+      <p>كل طبق يُعدّ بعناية واحترام، لأن الزبون عندنا ضيف وليس مجرد رقم.</p>
+      <div class="about-features">
+        <div class="feature-item">
+          <div class="feature-icon">🔥</div>
+          <div class="feature-text">
+            <strong>مشوي على الفحم</strong>
+            <span>لا غاز، لا حيل — نار حقيقية وطعم أصيل</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🌿</div>
+          <div class="feature-text">
+            <strong>توابل طبيعية 100%</strong>
+            <span>مكونات طازجة بدون مواد حافظة</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🛵</div>
+          <div class="feature-text">
+            <strong>توصيل سريع</strong>
+            <span>نصل إليك خلال 30 دقيقة في عين التوتة</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER CTA -->
+<section id="order">
+  <div class="order-box reveal">
+    <div class="order-icon">🛵</div>
+    <h2>اطلب الآن عبر واتساب</h2>
+    <p>ما تحتاج تخرج من البيت. أرسل طلبك مباشرة عبر واتساب وسنوصله لك ساخناً طازجاً خلال 30 دقيقة.</p>
+    <a href="https://wa.me/213XXXXXXXXX?text=السلام عليكم، أريد الطلب من مطعم يوسف بلولة 🍗" 
+       class="whatsapp-btn" target="_blank">
+      <svg class="whatsapp-icon" viewBox="0 0 32 32" fill="currentColor">
+        <path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.736 5.473 2.027 7.773L.064 31.148a.75.75 0 00.918.918l7.375-1.963A15.916 15.916 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm8.22 22.22c-.36.993-1.79 1.816-2.9 2.054-.77.165-1.776.297-5.162-1.11-4.337-1.766-7.13-6.17-7.345-6.452-.208-.282-1.75-2.33-1.75-4.446 0-2.116 1.097-3.148 1.507-3.578.36-.38.78-.473 1.04-.473.26 0 .52.002.748.013.24.012.562-.091.88.67.36.842 1.23 2.997 1.34 3.215.108.218.18.474.035.762-.143.29-.216.47-.43.723-.215.254-.452.567-.644.76-.216.213-.44.443-.19.87.25.43 1.11 1.83 2.38 2.966 1.636 1.46 3.015 1.91 3.445 2.126.43.218.68.182.93-.108.255-.29 1.09-1.272 1.38-1.71.29-.43.58-.36 1.01-.217.43.145 2.72 1.284 3.19 1.517.47.232.782.347.896.543.116.196.116 1.133-.244 2.126z"/>
+      </svg>
+      اطلب عبر واتساب
+    </a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label">تواصل معنا</p>
+  <h2 class="section-title">نحن هنا لخدمتك</h2>
+  <p class="section-desc">تجدنا في قلب عين التوتة، جاهزون لاستقبال طلباتكم.</p>
+  <div class="contact-grid">
+    <div class="contact-card reveal">
+      <div class="contact-card-icon">📍</div>
+      <h3>العنوان</h3>
+      <p>عين التوتة، ولاية باتنة<br>الجزائر</p>
+    </div>
+    <div class="contact-card reveal">
+      <div class="contact-card-icon">📞</div>
+      <h3>اتصل بنا</h3>
+      <p><a href="tel:+213XXXXXXXXX">+213 XXX XXX XXX</a></p>
+    </div>
+    <div class="contact-card reveal">
+      <div class="contact-card-icon">🕐</div>
+      <h3>أوقات العمل</h3>
+      <p>كل يوم<br>12:00 — 23:00</p>
+    </div>
+    <div class="contact-card reveal">
+      <div class="contact-card-icon">💬</div>
+      <h3>واتساب</h3>
+      <p><a href="https://wa.me/213XXXXXXXXX" target="_blank">راسلنا مباشرة</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">🔥 يوسف بلولة</div>
+  <p>صُنع بـ <span class="heart">❤️</span> في عين التوتة، باتنة</p>
+</footer>
+
+<script>
+// ─── FLAME PARTICLES ───
+(function() {
+  const container = document.getElementById('flames');
+  const colors = ['#FF3A00','#FF7A00','#FFB800','#FF5500'];
+  for(let i = 0; i < 25; i++) {
+    const f = document.createElement('div');
+    f.className = 'flame';
+    const size = Math.random() * 4 + 2;
+    f.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${size}px;
+      height:${size*8}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*4+3}s;
+      animation-delay:${Math.random()*5}s;
+    `;
+    container.appendChild(f);
+  }
+})();
+
+// ─── MENU DATA ───
+const items = [
+  { id:1, cat:'grilled', name:'دجاج مشوي كامل', desc:'دجاج طازج متبل بتوابل سرية، مشوي على الفحم لساعات', price:650, emoji:'🍗', badge:'الأكثر طلباً' },
+  { id:2, cat:'grilled', name:'نصف دجاج مشوي', desc:'حصة مثالية لشخص واحد مع خبز وصلصة', price:350, emoji:'🍖', badge:null },
+  { id:3, cat:'fried', name:'دجاج مقلي مقرمش', desc:'قطع دجاج مقرمشة بعجينة بيتية مميزة', price:450, emoji:'🍳', badge:'جديد' },
+  { id:4, cat:'fried', name:'أجنحة مقلية', desc:'8 أجنحة دجاج مقرمشة مع صلصة البهارات', price:320, emoji:'🦴', badge:null },
+  { id:5, cat:'combo', name:'وجبة العائلة الكبيرة', desc:'دجاجتان مشويتان + سلطة + خبز + 4 مشروبات', price:1800, emoji:'🎉', badge:'عرض خاص' },
+  { id:6, cat:'combo', name:'وجبة الزوجين', desc:'نصف دجاج × 2 + بطاطا + مشروبان', price:900, emoji:'💑', badge:null },
+  { id:7, cat:'drinks', name:'مشروب غازي', desc:'Coca-Cola / Pepsi / 7UP', price:80, emoji:'🥤', badge:null },
+  { id:8, cat:'drinks', name:'عصير طبيعي', desc:'برتقال أو ليمون طازج', price:120, emoji:'🍊', badge:'طازج' },
+];
+
+let currentFilter = 'all';
+
+function filterMenu(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function renderMenu() {
+  const grid = document.getElementById('menuGrid');
+  const filtered = currentFilter === 'all' ? items : items.filter(i => i.cat === currentFilter);
+  grid.innerHTML = filtered.map(item => `
+    <div class="menu-card">
+      ${item.badge ? `<div class="badge-new">${item.badge}</div>` : ''}
+      <div class="menu-card-img">${item.emoji}</div>
+      <div class="menu-card-body">
+        <div class="menu-card-tag">${catLabel(item.cat)}</div>
+        <div class="menu-card-name">${item.name}</div>
+        <div class="menu-card-desc">${item.desc}</div>
+        <div class="menu-card-footer">
+          <div class="menu-card-price">${item.price} <span>دج</span></div>
+          <button class="add-btn" onclick="orderItem('${item.name}', ${item.price})" title="اطلب">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function catLabel(cat) {
+  return { grilled:'مشوي', fried:'مقلي', combo:'وجبة عائلية', drinks:'مشروبات' }[cat] || cat;
+}
+
+function orderItem(name, price) {
+  const msg = encodeURIComponent(`السلام عليكم، أريد طلب: ${name} (${price} دج) 🍗`);
+  window.open(`https://wa.me/213XXXXXXXXX?text=${msg}`, '_blank');
+}
+
+renderMenu();
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
